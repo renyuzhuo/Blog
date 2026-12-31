@@ -3,7 +3,6 @@ function followLegacyLink() {
   const number = route.match(/^issues\/(\d+)$/)?.[1];
   let target;
   if (number === '12' || route === 'MIT') target = '/MIT/';
-  else if (number === '47' || route === 'donate') target = '/donate/';
   else if (number) target = `/posts/${number}/`;
   if (target) location.replace(target + location.search);
 }

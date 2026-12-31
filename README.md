@@ -19,14 +19,17 @@ npm run dev
 
 ## 写作与归档
 
-- 网站收录带 `Blog` 标签且打开的 Issue；微信收录所有状态的 `TextBlog` Issue。两者独立，均排除 Pull Request。`#12` 与 `#47` 分别保留为 `/MIT/` 和 `/donate/`。
+- 只同步 `renyuzhuo` 创建的 Issue，不收录 Pull Request。网站收录带 `Blog` 标签且打开的 Issue；微信收录所有状态的 `TextBlog` Issue。
+- `/MIT/` 从仓库内的 `scripts/mit.md` 生成，不依赖 Issue。
 - 标题、正文和外链以 Issue 原文为准。Markdown 渲染时过滤不安全的 HTML，图片按原地址加载，不补图、不改图、不代写原文。修改内容请直接编辑 Issue。
 - 可选分类标签：`技术`、`作品`、`随笔`、`理财`。可加 `主题:Kotlin` 这样的标签指定列表主题。历史文章分类、系列顺序、作品入口在 `scripts/content.js` 中维护。
 - 文章地址为 `/posts/编号/`，兼容 `/#/issues/编号`。搜索索引 `/search.json` 在打开搜索时加载。RSS 地址为 `/feed.xml`。
 
 ## 发布
 
-在仓库 Settings → Pages → Build and deployment 中将 Source 设为 GitHub Actions，保留现有自定义域名和 HTTPS 配置。推送 `master` 后，工作流会同步内容、构建并仅上传 `dist/`。Issue 状态、标签、正文等变更也会触发构建；可在 Actions → Blog 手动重跑。
+在仓库 Settings → Pages → Build and deployment 中将 Source 设为 GitHub Actions，保留现有自定义域名和 HTTPS 配置。推送 `master` 后，工作流会同步内容、构建并仅上传 `dist/`。也可在 Actions → Blog 手动重跑。
+
+Issue 事件按原始创建者判定，与本次编辑或打标签的人无关。只有 `renyuzhuo` 创建的 Issue 发生变更时才执行构建和部署，其他 Issue 的事件会跳过。推送、手动运行和本地同步也使用相同的作者过滤规则。
 
 同步使用工作流自带的只读权限，不需要个人令牌。不要把令牌写入前端、快照或配置文件。同步或构建失败时不执行部署，上一版站点仍可用。工作流不回写仓库，需要更新本地快照时执行 `npm run sync`。
 

@@ -10,12 +10,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  # Ignored events must not replace a pending Pages deployment.
+  group: ${{ github.event_name == 'issues' && github.event.issue.user.login != 'renyuzhuo' && 'ignored-issues' || 'pages' }}
   cancel-in-progress: false
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/master'
+    if: >-
+      github.ref == 'refs/heads/master' &&
+      (github.event_name != 'issues' || github.event.issue.user.login == 'renyuzhuo')
     runs-on: ubuntu-latest
     permissions:
       contents: read

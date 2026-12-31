@@ -18,7 +18,7 @@ const topics = {
   '随笔': [22, 45, 50, 51, 55, 57], '理财': [53], '作品': projects.map(item => item.number),
   'Android': [3, 8, 10, 17, 20, 25, 30], '技术': [33]
 };
-export const categories = ['技术', '作品', '随笔', '理财'];
+export const categories = ['随笔', '技术', '作品', '理财'];
 
 export function describe(post) {
   const group = series.find(item => item.order.includes(post.number));
@@ -28,7 +28,7 @@ export function describe(post) {
     || Object.keys(topics).find(key => topics[key].includes(post.number)) || assigned || '技术';
   const category = assigned || (categories.includes(topic) ? topic : '技术');
   const date = post.created_at.slice(0, 10);
-  const path = ({ 12: '/MIT/', 47: '/donate/' })[post.number] || `/posts/${post.number}/`;
+  const path = `/posts/${post.number}/`;
   return { ...post, topic, group, category, date, year: date.slice(0, 4), path };
 }
 

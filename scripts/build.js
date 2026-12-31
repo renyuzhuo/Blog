@@ -1,5 +1,5 @@
 import { copyFile, cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import QRCode from 'qrcode';
 import { describe, escape as e, origin, renderMarkdown } from './content.js';
 import { about, archive, article, collections, layout, work } from './pages.js';
@@ -40,8 +40,9 @@ async function build() {
     await copyFile(file, path);
   }
   await cp('assets', join(output, 'assets'), { recursive: true });
+  const excludedImages = new Set(['.DS_Store', 'loading.gif', 'donate_wechat.png', 'donate_alipay.png']);
   await cp('zzuhtzy/images', join(output, 'zzuhtzy/images'), {
-    recursive: true, filter: file => !file.endsWith('.DS_Store') && !file.endsWith('/loading.gif')
+    recursive: true, filter: file => !excludedImages.has(basename(file))
   });
   await page('/', '文章归档', archive(posts));
   await page('/series/', '系列阅读', collections(posts));
@@ -51,10 +52,8 @@ async function build() {
     await page(post.path, post.title, article(post, posts), { article: true, description: post.summary });
     await write(post.path + 'qr.png', await QRCode.toBuffer(origin + post.path, { width: 240 }));
   }
-  for (const id of [12, 47]) {
-    const { path, title, html } = entries.find(item => item.number === id);
-    await page(path, title, `<article class="standalone"><h1>${e(title)}</h1><div class="prose">${html}</div></article>`);
-  }
+  const license = renderMarkdown({ body: await readFile('scripts/mit.md', 'utf8') });
+  await page('/MIT/', 'LICENSE', `<article class="standalone"><h1>LICENSE</h1><div class="prose">${license.html}</div></article>`);
   await write('search.json', JSON.stringify(posts.map(({ title, text, path, date, topic }) =>
     ({ title, text, path, date, topic }))));
   await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>

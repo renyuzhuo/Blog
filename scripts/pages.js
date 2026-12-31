@@ -153,7 +153,7 @@ export function about(posts) {
     <div class="actions"><a href="mailto:${email}">${email}</a>${tool('Copy', '复制邮箱', `data-copy="${email}"`)}</div>
     <button class="action" data-open="wechat">${icon('MessagesSquare')}微信公众号</button>
     <h2>本站</h2>
-    <div class="actions"><a href="/MIT/">MIT License</a><a href="/donate/">赞赏</a><a href="/PrivacyPolicy.html">Privacy Policy</a></div>
+    <div class="actions"><a href="/MIT/">MIT License</a><a href="/PrivacyPolicy.html">Privacy Policy</a></div>
   </div>${sidebar(posts)}</div>`;
 }
 
