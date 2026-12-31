@@ -1,0 +1,33 @@
+# RenYuZhuo 博客
+
+源内容是 `renyuzhuo/Blog` 的 GitHub Issues。构建时生成静态 HTML，浏览文章不依赖 GitHub API。正文中的图片仍由原地址提供。
+
+## 本地运行
+
+使用 Node.js 24 和 npm，在仓库根目录执行：
+
+```sh
+npm ci
+npm run dev
+```
+
+访问 `http://127.0.0.1:4173/`。端口占用时可用 `PORT=4174 npm run dev`。预览只服务 `dist/`，不要直接发布仓库根目录。
+
+- `npm run sync` 从公开 Issues 更新 `scripts/posts.json`、`WeChatBlog/TextBlog.json`。
+- `npm run build` 使用已有快照重建 `dist/`，无需联网。修改模板、样式或快照后重新执行，刷新预览即可。
+- `npm run preview` 只预览已有的 `dist/`。
+
+## 写作与归档
+
+- 网站收录带 `Blog` 标签且打开的 Issue；微信收录所有状态的 `TextBlog` Issue。两者独立，均排除 Pull Request。`#12` 与 `#47` 分别保留为 `/MIT/` 和 `/donate/`。
+- 标题、正文和外链以 Issue 原文为准。Markdown 渲染时过滤不安全的 HTML，图片按原地址加载，不补图、不改图、不代写原文。修改内容请直接编辑 Issue。
+- 可选分类标签：`技术`、`作品`、`随笔`、`理财`。可加 `主题:Kotlin` 这样的标签指定列表主题。历史文章分类、系列顺序、作品入口在 `scripts/content.js` 中维护。
+- 文章地址为 `/posts/编号/`，兼容 `/#/issues/编号`。搜索索引 `/search.json` 在打开搜索时加载。RSS 地址为 `/feed.xml`。
+
+## 发布
+
+在仓库 Settings → Pages → Build and deployment 中将 Source 设为 GitHub Actions，保留现有自定义域名和 HTTPS 配置。推送 `master` 后，工作流会同步内容、构建并仅上传 `dist/`。Issue 状态、标签、正文等变更也会触发构建；可在 Actions → Blog 手动重跑。
+
+同步使用工作流自带的只读权限，不需要个人令牌。不要把令牌写入前端、快照或配置文件。同步或构建失败时不执行部署，上一版站点仍可用。工作流不回写仓库，需要更新本地快照时执行 `npm run sync`。
+
+上线后检查 `/`、`/posts/29/`、`/WeChatBlog/TextBlog.json` 和 `/.well-known/assetlinks.json` 返回 200，不存在的地址返回 404；确认旧链接、RSS、域名和备案信息。

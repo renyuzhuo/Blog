@@ -1,0 +1,23 @@
+{
+  "name": "renyuzhuo-blog",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "sync": "node scripts/sync.js",
+    "build": "node scripts/build.js",
+    "preview": "node scripts/preview.js",
+    "dev": "npm run build && npm run preview"
+  },
+  "dependencies": {
+    "entities": "9.0.0",
+    "highlight.js": "11.13.0",
+    "lucide": "1.98.0",
+    "marked": "18.4.5",
+    "qrcode": "1.5.4",
+    "sanitize-html": "2.19.0"
+  },
+  "devDependencies": {
+    "sirv": "3.0.2"
+  }
+}
