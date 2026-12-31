@@ -4,10 +4,12 @@ import { Marked } from 'marked';
 import sanitize from 'sanitize-html';
 
 export const origin = 'https://renyuzhuo.cn';
-export const series = [
-  { id: 'kotlin', name: '用 Kotlin 写 Android', order: [24, 26, 27, 29, 31, 32] },
-  { id: 'webrtc', name: 'WebRTC 学习笔记', order: [5, 9, 4, 2, 7] }
-];
+const kotlin = '用 Kotlin 写 Android';
+const legacyKotlin = new Set([24, 26, 27, 29, 31, 32]);
+const knownSeries = new Map([
+  [kotlin, { id: 'kotlin', name: kotlin, topic: 'Kotlin' }],
+  ['WebRTC', { id: 'webrtc', name: 'WebRTC 学习笔记', topic: 'WebRTC' }]
+]);
 export const projects = [
   { number: 58, url: 'https://travel.g.renyuzhuo.cn/' },
   { number: 21 },
@@ -21,15 +23,27 @@ const topics = {
 export const categories = ['随笔', '技术', '作品', '理财'];
 
 export function describe(post) {
-  const group = series.find(item => item.order.includes(post.number));
+  const seriesName = post.labels.find(label => label.startsWith('系列:'))?.slice(3).trim()
+    || (legacyKotlin.has(post.number) ? kotlin : '');
   const assigned = post.labels.find(label => categories.includes(label));
   const topic = post.labels.find(label => label.startsWith('主题:'))?.slice(3).trim()
-    || ({ kotlin: 'Kotlin', webrtc: 'WebRTC' })[group?.id]
+    || knownSeries.get(seriesName)?.topic
     || Object.keys(topics).find(key => topics[key].includes(post.number)) || assigned || '技术';
   const category = assigned || (categories.includes(topic) ? topic : '技术');
   const date = post.created_at.slice(0, 10);
   const path = `/posts/${post.number}/`;
-  return { ...post, topic, group, category, date, year: date.slice(0, 4), path };
+  return { ...post, topic, seriesName, category, date, year: date.slice(0, 4), path };
+}
+
+export function collectSeries(posts) {
+  // Newest first determines series order; read each series from its oldest post.
+  const series = new Map();
+  for (const [name, items] of Map.groupBy(posts, post => post.seriesName)) {
+    if (!name) continue;
+    const info = knownSeries.get(name) || { id: `series-${Buffer.from(name).toString('base64url')}`, name };
+    series.set(name, { ...info, items: items.reverse() });
+  }
+  return series;
 }
 
 export function escape(text) {

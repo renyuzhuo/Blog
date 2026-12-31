@@ -1,5 +1,5 @@
 import * as icons from 'lucide';
-import { categories, escape as e, origin, projects, series } from './content.js';
+import { categories, escape as e, origin, projects } from './content.js';
 
 export function icon(name, size = 18) {
   const nodes = icons[name].map(([tag, attrs]) =>
@@ -83,13 +83,11 @@ export function layout({ title, path, body, article = false, description = 'RenY
 </html>`;
 }
 
-function sidebar(posts) {
-  return `<aside class="rail"><section><h2>系列阅读</h2>
-    ${series.map(group => {
-      const count = posts.filter(post => post.group === group).length;
-      return count ? `<a class="series-link" href="/series/#${group.id}"><span>${group.name}
-        <small>${count} 篇文章</small></span>${icon('ArrowUpRight')}</a>` : '';
-    }).join('')}</section>${contacts}</aside>`;
+function sidebar(series) {
+  const links = Array.from(series.values(), group =>
+    `<a class="series-link" href="/series/#${group.id}"><span>${e(group.name)}
+        <small>${group.items.length} 篇文章</small></span>${icon('ArrowUpRight')}</a>`).join('');
+  return `<aside class="rail">${links ? `<section><h2>系列阅读</h2>${links}</section>` : ''}${contacts}</aside>`;
 }
 
 function row(post, fullDate = false) {
@@ -100,7 +98,7 @@ function row(post, fullDate = false) {
   </a></li>`;
 }
 
-export function archive(posts) {
+export function archive(posts, series) {
   const years = [...new Set(posts.map(post => post.year))];
   const tabs = ['全部', ...categories.filter(category => category !== '作品')];
   return `<div class="columns"><div id="archive">
@@ -114,23 +112,18 @@ export function archive(posts) {
     ${years.map(year => `<section data-year="${year}"><h2 class="year">${year}</h2>
       <ul>${posts.filter(post => post.year === year).map(post => row(post)).join('')}</ul></section>`).join('')}
     <div id="no-posts" hidden><p>这个年份下暂无该分类的文章。</p><button class="action">清除筛选</button></div>
-  </div>${sidebar(posts)}</div>`;
+  </div>${sidebar(series)}</div>`;
 }
 
-export function inOrder(posts, group) {
-  return group.order.map(number => posts.find(post => post.number === number)).filter(Boolean);
-}
-
-export function collections(posts) {
+export function collections(series) {
   return `<div class="columns"><div class="collection"><h1>系列阅读</h1>
-    ${series.map(group => {
-      const items = inOrder(posts, group);
-      return items.length ? `<section id="${group.id}"><h2 class="year">${group.name}</h2>
-        <ul>${items.map(post => row(post, true)).join('')}</ul></section>` : '';
-    }).join('')}</div><aside class="rail">${contacts}</aside></div>`;
+    ${Array.from(series.values(), group =>
+      `<section id="${group.id}"><h2 class="year">${e(group.name)}</h2>
+        <ul>${group.items.map(post => row(post, true)).join('')}</ul></section>`).join('')}</div>
+    <aside class="rail">${contacts}</aside></div>`;
 }
 
-export function work(posts) {
+export function work(posts, series) {
   return `<div class="columns"><div><h1>个人作品</h1>
     ${projects.map(project => {
       const post = posts.find(item => item.number === project.number);
@@ -140,10 +133,10 @@ export function work(posts) {
         <a href="${post.path}">项目介绍 ${icon('ArrowRight', 16)}</a>
         ${project.url ? `<a href="${project.url}">访问作品 ${icon('ExternalLink', 16)}</a>` : ''}
         </div></section>`;
-    }).join('')}</div>${sidebar(posts)}</div>`;
+    }).join('')}</div>${sidebar(series)}</div>`;
 }
 
-export function about(posts) {
+export function about(series) {
   return `<div class="columns"><div class="about"><h1>关于我</h1>
     <p>RenYuZhuo</p>
     <p>感谢我的父母，感谢所有爱过我和帮助过我的人。</p>
@@ -154,7 +147,7 @@ export function about(posts) {
     <button class="action" data-open="wechat">${icon('MessagesSquare')}微信公众号</button>
     <h2>本站</h2>
     <div class="actions"><a href="/MIT/">MIT License</a><a href="/PrivacyPolicy.html">Privacy Policy</a></div>
-  </div>${sidebar(posts)}</div>`;
+  </div>${sidebar(series)}</div>`;
 }
 
 function tableOfContents(headings) {
@@ -189,19 +182,22 @@ function readerDialogs() {
     </dialog>`;
 }
 
-export function article(post, posts) {
-  const { group, title, date, headings, number, blocks } = post;
-  const ordered = group ? inOrder(posts, group) : [...posts].reverse();
+export function article(post, posts, series) {
+  const { title, date, headings, number, blocks, author } = post;
+  const group = series.get(post.seriesName);
+  const ordered = group ? group.items : [...posts].reverse();
   const i = ordered.indexOf(post);
   const previous = ordered[i - 1];
   const next = ordered[i + 1];
   const toc = headings.length >= 3 ? tableOfContents(headings) : '';
+  const byline = author ? `<a href="https://github.com/${encodeURIComponent(author)}">${e(author)}</a>`
+    : '<a href="/about/">RenYuZhuo</a>';
   return `<div class="columns reading">
     <article data-number="${number}">
       <div class="crumb"><a data-return href="/">${icon('ArrowLeft', 16)}文章归档</a>
-        ${group ? `${icon('ChevronRight', 14)}<a href="/series/#${group.id}">${group.name}</a>` : ''}</div>
+        ${group ? `${icon('ChevronRight', 14)}<a href="/series/#${group.id}">${e(group.name)}</a>` : ''}</div>
       <h1>${e(title)}</h1>
-      <div class="meta"><a href="/about/">RenYuZhuo</a><time datetime="${date}">${date}</time>
+      <div class="meta">${byline}<time datetime="${date}">${date}</time>
         ${blocks ? `<span>${blocks} 个代码块</span>` : ''}
         ${tool('Link2', '复制文章链接', 'data-link')}${tool('Share2', '分享文章', 'data-open="share"')}
       </div>
@@ -219,7 +215,7 @@ export function article(post, posts) {
     </article>
     <aside class="toc">
       ${toc ? `<h2>本篇目录</h2>${toc}` : ''}
-      ${group ? `<a href="/series/#${group.id}">${icon('BookOpen', 16)}${group.name} · ${i + 1}/${ordered.length}</a>` : ''}
+      ${group ? `<a href="/series/#${group.id}">${icon('BookOpen', 16)}${e(group.name)} · ${i + 1}/${ordered.length}</a>` : ''}
       ${next ? `<a href="${next.path}">下一篇 · ${e(next.title)} ${icon('ArrowRight', 16)}</a>` : ''}
     </aside></div>
     ${readerDialogs()}`;

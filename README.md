@@ -22,8 +22,14 @@ npm run dev
 - 只同步 `renyuzhuo` 创建的 Issue，不收录 Pull Request。网站收录带 `Blog` 标签且打开的 Issue；微信收录所有状态的 `TextBlog` Issue。
 - `/MIT/` 从仓库内的 `scripts/mit.md` 生成，不依赖 Issue。
 - 标题、正文和外链以 Issue 原文为准。Markdown 渲染时过滤不安全的 HTML，图片按原地址加载，不补图、不改图、不代写原文。修改内容请直接编辑 Issue。
-- 可选分类标签：`技术`、`作品`、`随笔`、`理财`。可加 `主题:Kotlin` 这样的标签指定列表主题。历史文章分类、系列顺序、作品入口在 `scripts/content.js` 中维护。
+- 可选分类标签：`技术`、`作品`、`随笔`、`理财`。可加 `主题:Kotlin` 这样的标签指定列表主题。历史文章分类和作品入口在 `scripts/content.js` 中维护。
 - 文章地址为 `/posts/编号/`，兼容 `/#/issues/编号`。搜索索引 `/search.json` 在打开搜索时加载。RSS 地址为 `/feed.xml`。
+
+## 系列阅读
+
+给已收录的文章加一个 `系列:名称` 标签即可。例如，给 `renyuzhuo` 创建的公开文章保留 `Blog`、`技术`，加上 `系列:WebRTC`，下次构建就会把它加入「WebRTC 学习笔记」。文章按创建时间从早到晚排列，系列按最新一篇的创建时间倒序排列，目录、篇数和上下篇链接同步更新。原有 6 篇 Kotlin 文章没有系列标签时仍沿用旧分组。
+
+WebRTC 的 5 篇旧文（#2、#4、#5、#7、#9）由 `RWebRTC` 创建。`scripts/webrtc.json` 保存了这次按标签归档的原文，只生成系列目录和阅读页，不进入首页文章列表、站内搜索、RSS 或微信。Actions 和 `npm run sync` 不读取这些 Issue 的后续改动；调整这 5 篇的内容或系列归属需手动更新存档。
 
 ## 发布
 
