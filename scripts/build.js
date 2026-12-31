@@ -6,17 +6,13 @@ import { about, archive, article, collections, layout, work } from './pages.js';
 
 const snapshot = JSON.parse(await readFile('scripts/posts.json', 'utf8'));
 const wechat = JSON.parse(await readFile('WeChatBlog/TextBlog.json', 'utf8'));
-// The historical series is a fixed local archive, separate from synced Issues and feeds.
-const history = JSON.parse(await readFile('scripts/webrtc.json', 'utf8'));
-const archived = history.map(describe).filter(post => post.seriesName === 'WebRTC');
-const entries = [...snapshot.filter(post => post.site).map(describe), ...archived]
+const posts = snapshot.filter(post => post.site).map(describe)
   .sort((a, b) => b.created_at.localeCompare(a.created_at) || b.number - a.number);
-const posts = entries.filter(post => post.site);
-const series = collectSeries(entries);
-if (!posts.length || !wechat.length || new Set(entries.map(p => p.number)).size !== entries.length) {
+const series = collectSeries(posts);
+if (!posts.length || !wechat.length || new Set(posts.map(p => p.number)).size !== posts.length) {
   throw new Error('Empty or duplicate entries; run npm run sync');
 }
-for (const post of entries) {
+for (const post of posts) {
   if (!Number.isSafeInteger(post.number) || !post.title || !post.body) throw new Error('Invalid post');
   Object.assign(post, renderMarkdown(post));
 }
@@ -53,7 +49,7 @@ async function build() {
   await page('/series/', '系列阅读', collections(series));
   await page('/projects/', '个人作品', work(posts, series));
   await page('/about/', '关于我', about(series));
-  for (const post of entries) {
+  for (const post of posts) {
     await page(post.path, post.title, article(post, posts, series), { article: true, description: post.summary });
     await write(post.path + 'qr.png', await QRCode.toBuffer(origin + post.path, { width: 240 }));
   }
@@ -83,7 +79,7 @@ try {
   await build();
   await rm('dist', { force: true, recursive: true });
   await rename(output, 'dist');
-  console.log(`dist: ${urls.length} pages, ${posts.length} articles, ${archived.length} archived, ${wechat.length} WeChat posts`);
+  console.log(`dist: ${urls.length} pages, ${posts.length} articles, ${wechat.length} WeChat posts`);
 } catch (error) {
   await rm(output, { force: true, recursive: true });
   throw error;

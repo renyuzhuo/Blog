@@ -1,8 +1,8 @@
 import { rename, writeFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 
-const creator = 'renyuzhuo';
-const api = `https://api.github.com/repos/${creator}/Blog/issues`;
+const creators = new Set(['renyuzhuo', 'rwebrtc']);
+const api = 'https://api.github.com/repos/renyuzhuo/Blog/issues';
 const byNumber = new Map();
 const headers = { Accept: 'application/vnd.github+json' };
 if (process.env.GITHUB_ACTIONS && process.env.GITHUB_TOKEN) {
@@ -12,7 +12,7 @@ if (process.env.GITHUB_ACTIONS && process.env.GITHUB_TOKEN) {
 async function getPage(page) {
   for (let attempt = 1; ; attempt++) {
     try {
-      const response = await fetch(`${api}?creator=${creator}&state=all&sort=created&per_page=100&page=${page}`, {
+      const response = await fetch(`${api}?state=all&sort=created&direction=desc&per_page=100&page=${page}`, {
         headers,
         signal: AbortSignal.timeout(20000)
       });
@@ -33,7 +33,7 @@ for (let page = 1; ; page++) {
   const issues = await getPage(page);
   for (const issue of issues) {
     const login = issue.user?.login;
-    if (issue.pull_request || typeof login !== 'string' || login.toLowerCase() !== creator) continue;
+    if (issue.pull_request || typeof login !== 'string' || !creators.has(login.toLowerCase())) continue;
     const { number, title, body, created_at, updated_at, state } = issue;
     const labels = issue.labels.map(label => label.name);
     const site = state === 'open' && labels.includes('Blog');
@@ -42,7 +42,7 @@ for (let page = 1; ; page++) {
     if (!Number.isSafeInteger(number) || !title || !body?.trim() || !Date.parse(created_at)) {
       throw new Error(`Incomplete issue #${number}; keeping previous snapshot`);
     }
-    byNumber.set(number, { number, title, created_at, updated_at, body, labels, site, wechat });
+    byNumber.set(number, { number, author: login, title, created_at, updated_at, body, labels, site, wechat });
   }
   if (issues.length < 100) break;
 }

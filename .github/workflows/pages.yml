@@ -11,14 +11,18 @@ permissions:
 
 concurrency:
   # Ignored events must not replace a pending Pages deployment.
-  group: ${{ github.event_name == 'issues' && github.event.issue.user.login != 'renyuzhuo' && 'ignored-issues' || 'pages' }}
+  group: >-
+    ${{ github.event_name == 'issues' &&
+        !contains(fromJSON('["renyuzhuo", "RWebRTC"]'), github.event.issue.user.login) &&
+        'ignored-issues' || 'pages' }}
   cancel-in-progress: false
 
 jobs:
   build:
     if: >-
       github.ref == 'refs/heads/master' &&
-      (github.event_name != 'issues' || github.event.issue.user.login == 'renyuzhuo')
+      (github.event_name != 'issues' ||
+       contains(fromJSON('["renyuzhuo", "RWebRTC"]'), github.event.issue.user.login))
     runs-on: ubuntu-latest
     permissions:
       contents: read

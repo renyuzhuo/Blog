@@ -190,7 +190,8 @@ export function article(post, posts, series) {
   const previous = ordered[i - 1];
   const next = ordered[i + 1];
   const toc = headings.length >= 3 ? tableOfContents(headings) : '';
-  const byline = author ? `<a href="https://github.com/${encodeURIComponent(author)}">${e(author)}</a>`
+  const byline = author && author.toLowerCase() !== 'renyuzhuo'
+    ? `<a href="https://github.com/${encodeURIComponent(author)}">${e(author)}</a>`
     : '<a href="/about/">RenYuZhuo</a>';
   return `<div class="columns reading">
     <article data-number="${number}">
